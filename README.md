@@ -5,6 +5,7 @@ Github Actions expressions grammar for [tree-sitter](https://github.com/tree-sit
 ## Features
 
 * Parses Github Action's expressions: `${{ ... }}`
+* Also ships a `ghactions_if` parser for `if:` keys, where the `${{ ... }}` wrapper is optional (per the [GitHub Actions docs](https://docs.github.com/en/actions/concepts/workflows-and-actions/expressions#about-expressions))
 * Plays well with `bash` injections in YAML documents
 * Passes parsing tests from [actionlint](https://github.com/rhysd/actionlint)
 
@@ -29,6 +30,13 @@ vim.api.nvim_create_autocmd('User', {
         queries = 'queries',
       },
     }
+    require('nvim-treesitter.parsers').ghactions_if = {
+      install_info = {
+        url = 'https://github.com/rmuir/tree-sitter-ghactions',
+        location = 'ghactions-if',
+        queries = 'ghactions-if/queries',
+      },
+    }
   end,
 })
 ```
@@ -38,7 +46,7 @@ vim.api.nvim_create_autocmd('User', {
 ```tsq
 ; extends
 
-; github actions
+; github actions: content containing ${{ ... }}
 ([
   (string_scalar)
   (block_scalar)
@@ -48,9 +56,19 @@ vim.api.nvim_create_autocmd('User', {
 ] @injection.content
   (#lua-match? @injection.content "[$]{{")
   (#set! injection.language "ghactions"))
+
+; github actions: `if:` values, where ${{ ... }} is optional
+(block_mapping_pair
+  key: (flow_node) @_key
+  value: [
+    (flow_node)
+    (block_node)
+  ] @injection.content
+  (#eq? @_key "if")
+  (#set! injection.language "ghactions_if"))
 ```
 
-4. Run `:TSUpdate` and `:TSInstall ghactions` from neovim.
+4. Run `:TSUpdate` and `:TSInstall ghactions ghactions_if` from neovim.
 
 NOTE: these instructions are based upon the `main` branch of `nvim-treesitter`.
 

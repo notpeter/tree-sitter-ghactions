@@ -11,6 +11,15 @@
       ],
       "injection-regex": "^ghactions$",
       "class-name": "TreeSitterGHActions"
+    },
+    {
+      "name": "ghactions_if",
+      "camelcase": "GHActionsIf",
+      "title": "Github Actions (if: expression)",
+      "scope": "source.ghactions_if",
+      "path": "ghactions-if",
+      "injection-regex": "^ghactions_if$",
+      "class-name": "TreeSitterGHActionsIf"
     }
   ],
   "metadata": {

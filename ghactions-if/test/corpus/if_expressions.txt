@@ -1,0 +1,133 @@
+===
+bare: function call
+===
+
+success()
+
+---
+
+(source
+  (function_call
+    (identifier)
+    (argument_list)))
+
+===
+bare: boolean combined call
+===
+
+success() && github.ref == 'refs/heads/main'
+
+---
+
+(source
+  (binary_expression
+    (function_call
+      (identifier)
+      (argument_list))
+    (binary_expression
+      (dereference_expression
+        (identifier)
+        (identifier))
+      (string
+        (string_fragment)))))
+
+===
+bare: builtin function
+===
+
+startsWith(github.ref, 'refs/tags/')
+
+---
+
+(source
+  (function_call
+    (identifier)
+    (argument_list
+      (dereference_expression
+        (identifier)
+        (identifier))
+      (string
+        (string_fragment)))))
+
+===
+bare: negated call
+===
+
+!cancelled()
+
+---
+
+(source
+  (unary_expression
+    (function_call
+      (identifier)
+      (argument_list))))
+
+===
+bare: identifier
+===
+
+always
+
+---
+
+(source
+  (identifier))
+
+===
+bare: boolean literal
+===
+
+true
+
+---
+
+(source
+  (true))
+
+===
+bare: github context deref
+===
+
+github.event_name == 'push'
+
+---
+
+(source
+  (binary_expression
+    (dereference_expression
+      (identifier)
+      (identifier))
+    (string
+      (string_fragment))))
+
+===
+wrapped: still supported
+===
+
+${{ success() && github.ref == 'refs/heads/main' }}
+
+---
+
+(source
+  (binary_expression
+    (function_call
+      (identifier)
+      (argument_list))
+    (binary_expression
+      (dereference_expression
+        (identifier)
+        (identifier))
+      (string
+        (string_fragment)))))
+
+===
+wrapped: empty expression
+===
+
+${{ }}
+
+---
+
+(source
+  (MISSING identifier))
